@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wuzzelturnier 2026 – Live Auslosung</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --profi:    #00C853;
+    --mittel:   #2979FF;
+    --anfanger: #FF6D00;
+    --fixes:    #D500F9;
+    --bg:       #0A0A0F;
+    --surface:  #13131A;
+    --border:   #1E1E2E;
+    --text:     #F0F0F5;
+    --muted:    #5A5A7A;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow:hidden; }
+  body.scrollable { overflow:auto; }
+  body::before {
+    content:''; position:fixed; inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events:none; z-index:0; opacity:.4;
+  }
+  .screen { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:1; transition:opacity .5s,transform .5s; }
+  .screen.hidden { opacity:0; pointer-events:none; transform:scale(.97); }
+
+  /* ══ INTRO ══ */
+  #intro { background:radial-gradient(ellipse 80% 60% at 50% 40%,#1a0a2e 0%,var(--bg) 70%); padding:2rem 1rem 3rem; overflow-y:auto; }
+  .intro-ball { font-size:7rem; animation:spin 4s linear infinite; filter:drop-shadow(0 0 40px #FF6D0099); margin-bottom:1.5rem; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .intro-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(4rem,10vw,9rem); letter-spacing:.08em; line-height:.9; text-align:center; background:linear-gradient(135deg,#fff 30%,var(--anfanger) 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .intro-sub { font-size:1.1rem; color:var(--muted); letter-spacing:.2em; text-transform:uppercase; margin:1rem 0 2.5rem; }
+  .intro-note { font-size:.85rem; color:var(--muted); margin-bottom:2rem; text-align:center; max-width:400px; line-height:1.6; }
+  .intro-note strong { color:var(--text); }
+  .btn-start { font-family:'Bebas Neue',sans-serif; font-size:1.8rem; letter-spacing:.15em; padding:.7rem 3.5rem; background:var(--anfanger); color:#fff; border:none; border-radius:4px; cursor:pointer; transition:transform .15s,box-shadow .15s; animation:pulse-btn 2.5s ease-in-out infinite; }
+  @keyframes pulse-btn { 0%,100%{box-shadow:0 0 0 0 #FF6D0060} 50%{box-shadow:0 0 0 16px #FF6D0000} }
+  .btn-start:hover { transform:scale(1.05); }
+  .intro-stats { display:flex; gap:3rem; color:var(--muted); font-size:.9rem; letter-spacing:.1em; margin-top:2.5rem; }
+  .intro-stats span strong { color:var(--text); font-size:1.4rem; display:block; text-align:center; font-family:'Bebas Neue',sans-serif; }
+
+  /* ══ SHUFFLE SCREEN ══ */
+  #shuffle { background:radial-gradient(ellipse 80% 60% at 50% 40%,#0a1a2e 0%,var(--bg) 70%); gap:2rem; }
+  .shuffle-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(2.5rem,6vw,5rem); letter-spacing:.1em; color:var(--text); text-align:center; }
+  .shuffle-subtitle { color:var(--muted); font-size:.95rem; letter-spacing:.15em; text-transform:uppercase; }
+  .drum-container { display:flex; gap:1.5rem; flex-wrap:wrap; justify-content:center; max-width:800px; }
+  .drum { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:1rem 1.5rem; text-align:center; min-width:140px; overflow:hidden; position:relative; }
+  .drum-label { font-size:.7rem; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); margin-bottom:.4rem; }
+  .drum-value { font-family:'Bebas Neue',sans-serif; font-size:2rem; letter-spacing:.05em; height:2.4rem; overflow:hidden; position:relative; }
+  .drum-value span { display:block; animation:drum-spin .08s steps(1) infinite; }
+  @keyframes drum-spin { 0%{transform:translateY(0)} 100%{transform:translateY(-100%)} }
+  .drum-count { font-family:'Bebas Neue',sans-serif; font-size:3.5rem; color:var(--anfanger); }
+  .progress-bar-wrap { width:300px; height:4px; background:var(--border); border-radius:2px; overflow:hidden; }
+  .progress-bar { height:100%; background:var(--anfanger); border-radius:2px; transition:width .1s; }
+
+  /* ══ MAIN ══ */
+  #main { flex-direction:row; align-items:stretch; padding:0; }
+  .sidebar { width:300px; min-width:240px; background:var(--surface); border-right:1px solid var(--border); display:flex; flex-direction:column; padding:1.5rem 1rem; overflow-y:auto; gap:.35rem; flex-shrink:0; }
+  .sidebar-header { font-family:'Bebas Neue',sans-serif; font-size:1.4rem; letter-spacing:.1em; color:var(--muted); padding:.3rem .5rem 1rem; border-bottom:1px solid var(--border); margin-bottom:.6rem; }
+  .sidebar-item { display:flex; align-items:center; gap:.7rem; padding:.45rem .7rem; border-radius:6px; font-size:.8rem; color:var(--muted); border:1px solid transparent; cursor:pointer; transition:all .2s; line-height:1.3; }
+  .sidebar-item:hover { background:var(--border); color:var(--text); }
+  .sidebar-item.revealed { color:var(--text); border-color:var(--border); }
+  .sidebar-item.current { border-color:var(--anfanger); color:var(--text); background:#FF6D001A; }
+  .sidebar-item .snum { font-family:'Bebas Neue',sans-serif; font-size:1rem; width:22px; text-align:right; flex-shrink:0; color:var(--muted); }
+  .sidebar-item.revealed .snum,.sidebar-item.current .snum { color:var(--anfanger); }
+  .sidebar-item .sdot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+  .sidebar-item:not(.revealed):not(.current) .sdot { background:var(--muted) !important; }
+  .sidebar-item .snames { display:none; }
+  .sidebar-item.revealed .snames, .sidebar-item.current .snames { display:inline; }
+  .sidebar-item .splaceholder { color:var(--muted); font-style:italic; font-size:.75rem; }
+  .sidebar-item.revealed .splaceholder, .sidebar-item.current .splaceholder { display:none; }
+
+  .stage { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; overflow:hidden; }
+  .stage-bg-number { position:absolute; font-family:'Bebas Neue',sans-serif; font-size:40vw; color:#ffffff04; line-height:1; pointer-events:none; user-select:none; }
+  .team-card { position:relative; z-index:2; text-align:center; padding:2rem; max-width:700px; width:90%; }
+  .team-progress { font-size:.85rem; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:1.5rem; }
+  .team-progress span { color:var(--text); font-weight:700; }
+  .team-type-badge { display:inline-block; font-size:.75rem; letter-spacing:.18em; text-transform:uppercase; padding:.3rem 1rem; border-radius:2px; margin-bottom:2rem; font-weight:700; }
+  .team-number { font-family:'Bebas Neue',sans-serif; font-size:clamp(5rem,12vw,9rem); line-height:.85; letter-spacing:-.02em; margin-bottom:.5rem; animation:pop-in .4s cubic-bezier(.34,1.56,.64,1) both; }
+  @keyframes pop-in { from{transform:scale(.5);opacity:0} to{transform:scale(1);opacity:1} }
+  .vs-row { display:flex; align-items:center; justify-content:center; gap:1.5rem; flex-wrap:wrap; margin:1rem 0 1.5rem; }
+  .player-block { display:flex; flex-direction:column; align-items:center; gap:.5rem; min-width:200px; animation:slide-up .45s cubic-bezier(.34,1.4,.64,1) both; }
+  .player-block.p2 { animation-delay:.15s; }
+  @keyframes slide-up { from{transform:translateY(30px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .player-name { font-family:'Bebas Neue',sans-serif; font-size:clamp(1.6rem,3vw,2.4rem); letter-spacing:.04em; line-height:1; }
+  .player-dept { font-size:.78rem; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; }
+  .skill-pill { font-size:.7rem; font-weight:700; letter-spacing:.15em; text-transform:uppercase; padding:.25rem .8rem; border-radius:20px; border:1.5px solid currentColor; }
+  .ampersand { font-family:'Bebas Neue',sans-serif; font-size:3rem; color:var(--border); flex-shrink:0; }
+
+  .controls { position:absolute; bottom:2rem; display:flex; gap:1rem; align-items:center; }
+  .btn { font-family:'Bebas Neue',sans-serif; font-size:1.1rem; letter-spacing:.12em; padding:.6rem 2rem; border:2px solid var(--border); background:transparent; color:var(--text); border-radius:4px; cursor:pointer; transition:all .15s; }
+  .btn:hover { border-color:var(--text); }
+  .btn.primary { background:var(--anfanger); border-color:var(--anfanger); color:#fff; font-size:1.3rem; padding:.7rem 3rem; box-shadow:0 4px 30px #FF6D0040; }
+  .btn.primary:hover { transform:scale(1.04); box-shadow:0 4px 40px #FF6D0070; }
+
+  .waiting-hint { font-family:'Bebas Neue',sans-serif; font-size:1.6rem; letter-spacing:.15em; color:var(--muted); text-align:center; animation:blink 1.8s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:.4} 50%{opacity:1} }
+
+  /* ══ FINALE ══ */
+  #finale { background:radial-gradient(ellipse 90% 70% at 50% 50%,#1a2e0a 0%,var(--bg) 65%); flex-direction:column; gap:1.5rem; overflow-y:auto; padding:3rem 2rem; }
+  .finale-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(3rem,8vw,7rem); letter-spacing:.08em; background:linear-gradient(135deg,#fff 20%,var(--profi) 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; text-align:center; animation:pop-in .6s both; }
+  .finale-emoji { font-size:4rem; text-align:center; animation:pop-in .6s .2s both; }
+  .finale-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:.7rem; width:100%; max-width:1200px; animation:slide-up .5s .3s both; }
+  .copy-section { width:100%; max-width:1200px; margin-top:2rem; animation:slide-up .5s .5s both; }
+  .copy-section-title { font-family:'Bebas Neue',sans-serif; font-size:1.2rem; letter-spacing:.1em; color:var(--muted); margin-bottom:.6rem; }
+  .copy-textarea { width:100%; min-height:200px; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:1rem; font-family:'DM Sans',sans-serif; font-size:.85rem; line-height:1.8; resize:vertical; outline:none; }
+  .copy-textarea:focus { border-color:var(--anfanger); }
+  .btn-copy { font-family:'Bebas Neue',sans-serif; font-size:1rem; letter-spacing:.12em; padding:.5rem 1.5rem; background:var(--anfanger); border:none; color:#fff; border-radius:4px; cursor:pointer; margin-top:.5rem; transition:transform .15s,opacity .15s; }
+  .btn-copy:hover { transform:scale(1.04); }
+  .btn-copy.copied { background:var(--profi); }
+  .finale-team { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:.8rem 1rem; display:flex; gap:.8rem; align-items:center; }
+  .finale-num { font-family:'Bebas Neue',sans-serif; font-size:1.5rem; color:var(--muted); width:28px; flex-shrink:0; }
+  .finale-names { flex:1; font-size:.85rem; line-height:1.5; }
+  .finale-names strong { font-size:.95rem; }
+  .finale-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+
+  .confetti-piece { position:fixed; top:-20px; animation:confetti-fall linear forwards; border-radius:2px; pointer-events:none; z-index:999; }
+  @keyframes confetti-fall { to{transform:translateY(110vh) rotate(720deg);opacity:0} }
+  .flash { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:100; transition:opacity .08s; }
+  .flash.active { opacity:.08; }
+  ::-webkit-scrollbar { width:4px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+</style>
+</head>
+<body>
+
+<div class="flash" id="flash"></div>
+
+<!-- ════ INTRO ════ -->
+<div class="screen" id="intro">
+  <div class="intro-ball">⚽</div>
+  <div class="intro-title">Wuzzel<br>Turnier<br>2026</div>
+  <div class="intro-sub">Live-Auslosung</div>
+  <div class="intro-note">
+    <strong>46 Spieler</strong> sind angemeldet.<br>
+    Die Teams werden erst jetzt live ausgelost –<br>niemand weiß vorher wer mit wem spielt! 🎰
+  </div>
+  <button class="btn-start" onclick="goToShuffle()">AUSLOSUNG STARTEN</button>
+  <div class="intro-stats">
+    <span><strong>46</strong>Spieler</span>
+    <span><strong>24</strong>Teams</span>
+    <span><strong>1</strong>Champion</span>
+  </div>
+</div>
+
+<!-- ════ SHUFFLE ════ -->
+<div class="screen hidden" id="shuffle">
+  <div class="shuffle-title">Lostrommel dreht sich…</div>
+  <div class="shuffle-subtitle">Teams werden ausgelost</div>
+  <div class="drum-container" id="drum-container"></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+  <div style="color:var(--muted);font-size:.85rem;letter-spacing:.1em" id="shuffle-status">Mische Spieler…</div>
+</div>
+
+<!-- ════ MAIN ════ -->
+<div class="screen hidden" id="main">
+  <div class="sidebar">
+    <div class="sidebar-header">Teams</div>
+    <div id="sidebar-list"></div>
+  </div>
+  <div class="stage">
+    <div class="stage-bg-number" id="bg-num"></div>
+    <div id="waiting-state" class="team-card">
+      <div style="font-size:4rem;margin-bottom:1rem">🎯</div>
+      <div class="waiting-hint">Drücke WEITER um Team 1 aufzudecken</div>
+    </div>
+    <div id="reveal-state" class="team-card" style="display:none">
+      <div class="team-progress">Team <span id="prog-cur">1</span> von <span id="prog-tot">24</span></div>
+      <div class="team-type-badge" id="type-badge"></div>
+      <div class="team-number" id="team-num-display"></div>
+      <div class="vs-row">
+        <div class="player-block p1">
+          <div class="player-name" id="p1-name"></div>
+          <div class="player-dept" id="p1-dept"></div>
+          <div class="skill-pill" id="p1-skill"></div>
+        </div>
+        <div class="ampersand">&amp;</div>
+        <div class="player-block p2">
+          <div class="player-name" id="p2-name"></div>
+          <div class="player-dept" id="p2-dept"></div>
+          <div class="skill-pill" id="p2-skill"></div>
+        </div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="btn-prev" onclick="prevTeam()" style="display:none">← ZURÜCK</button>
+      <button class="btn primary" id="btn-next" onclick="nextTeam()">WEITER →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ FINALE ════ -->
+<div class="screen hidden" id="finale">
+  <div class="finale-emoji">🏆</div>
+  <div class="finale-title">Alle Teams stehen fest!</div>
+  <div class="finale-grid" id="finale-grid"></div>
+  <div class="copy-section" id="copy-section">
+    <div class="copy-section-title">Teams zum Kopieren</div>
+    <textarea class="copy-textarea" id="copy-textarea" readonly></textarea>
+    <button class="btn-copy" id="btn-copy" onclick="copyTeamList()">KOPIEREN 📋</button>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// SPIELERLISTE  (nur Namen, Level, Team)
+// Teams werden live random gezogen
+// ─────────────────────────────────────────────
+const ALL_PLAYERS = [
+  {name:"Jürgen Wird verlieren",  dept:"Nörgler",    skill:"Mittel"},
+  {name:"Spieler 2",              dept:"Abt. A",      skill:"Anfänger"},
+  {name:"Spieler 3",              dept:"Abt. B",      skill:"Profi"},
+  {name:"Spieler 4",              dept:"Abt. C",      skill:"Profi"},
+  {name:"Spieler 5",              dept:"Abt. D",      skill:"Profi"},
+  {name:"Spieler 6",              dept:"Abt. E",      skill:"Profi"},
+  {name:"Spieler 7",              dept:"Abt. F",      skill:"Mittel"},
+  {name:"Spieler 8",              dept:"Abt. G",      skill:"Profi"},
+  {name:"Spieler 9",              dept:"Abt. H",      skill:"Profi"},
+  {name:"Spieler 10",             dept:"Abt. I",      skill:"Mittel"},
+  {name:"Spieler 11",             dept:"Abt. J",      skill:"Mittel"},
+  {name:"Spieler 12",             dept:"Abt. K",      skill:"Mittel"},
+  {name:"Spieler 13",             dept:"Abt. L",      skill:"Anfänger"},
+  {name:"Spieler 14",             dept:"Abt. M",      skill:"Mittel"},
+  {name:"Spieler 15",             dept:"Abt. N",      skill:"Anfänger"},
+  {name:"Spieler 16",             dept:"Abt. O",      skill:"Profi"},
+  {name:"Spieler 17",             dept:"Abt. P",      skill:"Mittel"},
+  {name:"Spieler 18",             dept:"Abt. Q",      skill:"Anfänger"},
+  {name:"Spieler 19",             dept:"Abt. R",      skill:"Anfänger"},
+  {name:"Spieler 20",             dept:"Abt. S",      skill:"Mittel"},
+  {name:"Spieler 21",             dept:"Abt. T",      skill:"Mittel"},
+  {name:"Spieler 22",             dept:"Abt. U",      skill:"Anfänger"},
+  {name:"Spieler 23",             dept:"Abt. V",      skill:"Mittel"},
+  {name:"Spieler 24",             dept:"Abt. W",      skill:"Mittel"},
+  {name:"Spieler 25",             dept:"Abt. X",      skill:"Mittel"},
+  {name:"Spieler 26",             dept:"Abt. Y",      skill:"Anfänger"},
+  {name:"Spieler 27",             dept:"Abt. Z",      skill:"Mittel"},
+  {name:"Spieler 28",             dept:"Abt. AA",     skill:"Mittel"},
+  {name:"Spieler 29",             dept:"Abt. AB",     skill:"Anfänger"},
+  {name:"Spieler 30",             dept:"Abt. AC",     skill:"Mittel"},
+  {name:"Spieler 31",             dept:"Abt. AD",     skill:"Anfänger"},
+  {name:"Spieler 32",             dept:"Abt. AE",     skill:"Anfänger"},
+  {name:"Spieler 33",             dept:"Abt. AF",     skill:"Mittel"},
+  {name:"Spieler 34",             dept:"Abt. AG",     skill:"Anfänger"},
+  {name:"Spieler 35",             dept:"Abt. AH",     skill:"Anfänger"},
+  {name:"Spieler 36",             dept:"Abt. AI",     skill:"Anfänger"},
+  {name:"Spieler 37",             dept:"Abt. AJ",     skill:"Profi"},
+  {name:"Spieler 38",             dept:"Abt. AK",     skill:"Anfänger"},
+  {name:"Spieler 39",             dept:"Abt. AL",     skill:"Anfänger"},
+  {name:"Spieler 40",             dept:"Abt. AM",     skill:"Mittel"},
+  {name:"Spieler 41",             dept:"Abt. AN",     skill:"Anfänger"},
+  {name:"Spieler 42",             dept:"Abt. AO",     skill:"Anfänger"},
+  {name:"Spieler 43",             dept:"Abt. AP",     skill:"Profi"},
+  {name:"Spieler 44",             dept:"Abt. AQ",     skill:"Anfänger"},
+];
+
+// Fixes Duos – spielen immer zusammen
+const FIXED_PAIRS = [
+  { p1:{name:"Schiri 1", dept:"Schiri", skill:"Profi"},    p2:{name:"Schiri 2", dept:"Schiri", skill:"Profi"} },
+  { p1:{name:"Schiri 3", dept:"Schiri", skill:"Anfänger"}, p2:{name:"Schiri 4", dept:"Schiri", skill:"Anfänger"} },
+];
+
+const SKILL_COLOR = { Profi:"#00C853", Mittel:"#2979FF", "Anfänger":"#FF6D00" };
+const TYPE_COLOR  = { "Fixes Duo":"#D500F9", "Profi + Anfänger":"#00C853", "Mittel + Anfänger":"#2979FF", "Mittel + Mittel":"#FF6D00" };
+
+let TEAMS = [];
+let current = -1;
+
+// ── Fisher-Yates shuffle ──
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ── Build teams according to rules ──
+function buildTeams() {
+  const profis    = shuffle(ALL_PLAYERS.filter(p => p.skill === "Profi"));
+  const mittels   = shuffle(ALL_PLAYERS.filter(p => p.skill === "Mittel"));
+  const anfaenger = shuffle(ALL_PLAYERS.filter(p => p.skill === "Anfänger"));
+
+  const teams = [];
+
+  // Fixed pairs first
+  FIXED_PAIRS.forEach(fp => {
+    teams.push({ p1: fp.p1, p2: fp.p2, type: "Fixes Duo" });
+  });
+
+  // Profi + Anfänger
+  profis.forEach((p, i) => {
+    teams.push({ p1: p, p2: anfaenger[i], type: "Profi + Anfänger" });
+  });
+
+  // Mittel + remaining Anfänger
+  const restAnfaenger = anfaenger.slice(profis.length);
+  restAnfaenger.forEach((a, i) => {
+    teams.push({ p1: mittels[i], p2: a, type: "Mittel + Anfänger" });
+  });
+
+  // Leftover Mittels → Mittel + Mittel
+  const leftMittels = mittels.slice(restAnfaenger.length);
+  for (let i = 0; i < leftMittels.length; i += 2) {
+    teams.push({ p1: leftMittels[i], p2: leftMittels[i+1], type: "Mittel + Mittel" });
+  }
+
+  // Number them
+  teams.forEach((t, i) => t.num = i + 1);
+  return teams;
+}
+
+// ── Drum animation names ──
+const DRUM_NAMES = ALL_PLAYERS.map(p => p.name);
+let drumIntervals = [];
+
+function startDrums() {
+  const container = document.getElementById('drum-container');
+  container.innerHTML = '';
+
+  // Show 3 spinning drums with random names
+  const drums = [
+    { label: "Spieler A", id: "drum-a" },
+    { label: "Spieler B", id: "drum-b" },
+    { label: "Spieler C", id: "drum-c" },
+  ];
+
+  drums.forEach(d => {
+    const div = document.createElement('div');
+    div.className = 'drum';
+    div.innerHTML = `<div class="drum-label">${d.label}</div><div class="drum-value" id="${d.id}"><span>---</span></div>`;
+    container.appendChild(div);
+  });
+
+  // Spin them
+  drumIntervals = drums.map(d => {
+    return setInterval(() => {
+      const el = document.getElementById(d.id);
+      if (el) el.querySelector('span').textContent = DRUM_NAMES[Math.floor(Math.random() * DRUM_NAMES.length)];
+    }, 80);
+  });
+}
+
+function stopDrums() {
+  drumIntervals.forEach(clearInterval);
+  drumIntervals = [];
+}
+
+function goToShuffle() {
+  document.getElementById('intro').classList.add('hidden');
+  document.getElementById('shuffle').classList.remove('hidden');
+
+  startDrums();
+
+  // Simulate dramatic build-up
+  const bar = document.getElementById('progress-bar');
+  const status = document.getElementById('shuffle-status');
+  const steps = [
+    [300,  15, "Profis werden gezogen…"],
+    [800,  35, "Anfänger werden verteilt…"],
+    [1400, 60, "Mittelmäßige Spieler mischen…"],
+    [2000, 80, "Fixes Duos werden eingesetzt…"],
+    [2600, 95, "Fast fertig…"],
+    [3100, 100,"Auslosung abgeschlossen! ✓"],
+  ];
+
+  steps.forEach(([delay, pct, msg]) => {
+    setTimeout(() => {
+      bar.style.width = pct + '%';
+      status.textContent = msg;
+    }, delay);
+  });
+
+  setTimeout(() => {
+    stopDrums();
+    TEAMS = buildTeams();
+    buildSidebar();
+    setTimeout(() => {
+      document.getElementById('shuffle').classList.add('hidden');
+      document.getElementById('main').classList.remove('hidden');
+    }, 600);
+  }, 3800);
+}
+
+// ── Sidebar ──
+function buildSidebar() {
+  const list = document.getElementById('sidebar-list');
+  list.innerHTML = '';
+  TEAMS.forEach((t, i) => {
+    const div = document.createElement('div');
+    div.className = 'sidebar-item';
+    div.id = `si-${i}`;
+    div.onclick = () => { if (i <= current + 1) jumpTo(i); };
+    const color = TYPE_COLOR[t.type];
+    div.innerHTML = `
+      <span class="snum">${t.num}</span>
+      <span class="sdot" style="background:${color}"></span>
+      <span class="splaceholder">? ? ?</span>
+      <span class="snames">${t.p1.name}<br><span style="opacity:.5">&amp; ${t.p2.name}</span></span>
+    `;
+    list.appendChild(div);
+  });
+  document.getElementById('prog-tot').textContent = TEAMS.length;
+}
+
+function flashScreen() {
+  const f = document.getElementById('flash');
+  f.classList.add('active');
+  setTimeout(() => f.classList.remove('active'), 100);
+}
+
+function showTeam(idx) {
+  const t = TEAMS[idx];
+  flashScreen();
+
+  document.getElementById('bg-num').textContent = t.num;
+  document.getElementById('prog-cur').textContent = idx + 1;
+
+  const badge = document.getElementById('type-badge');
+  badge.textContent = t.type.toUpperCase();
+  const tc = TYPE_COLOR[t.type];
+  badge.style.cssText = `background:${tc}22;color:${tc};border:1.5px solid ${tc}40`;
+
+  document.getElementById('team-num-display').textContent = `TEAM ${t.num}`;
+  document.getElementById('p1-name').textContent = t.p1.name;
+  document.getElementById('p1-dept').textContent = t.p1.dept;
+  const s1 = document.getElementById('p1-skill');
+  s1.textContent = t.p1.skill;
+  s1.style.cssText = `color:${SKILL_COLOR[t.p1.skill]};border-color:${SKILL_COLOR[t.p1.skill]}`;
+
+  document.getElementById('p2-name').textContent = t.p2.name;
+  document.getElementById('p2-dept').textContent = t.p2.dept;
+  const s2 = document.getElementById('p2-skill');
+  s2.textContent = t.p2.skill;
+  s2.style.cssText = `color:${SKILL_COLOR[t.p2.skill]};border-color:${SKILL_COLOR[t.p2.skill]}`;
+
+  document.getElementById('waiting-state').style.display = 'none';
+  const rs = document.getElementById('reveal-state');
+  rs.style.display = 'block';
+  rs.querySelectorAll('.team-number,.player-block').forEach(el => {
+    el.style.animation = 'none'; el.offsetHeight; el.style.animation = '';
+  });
+
+  document.querySelectorAll('.sidebar-item').forEach((el, i) => {
+    el.classList.toggle('revealed', i < idx);
+    el.classList.toggle('current', i === idx);
+  });
+  document.getElementById(`si-${idx}`)?.scrollIntoView({ behavior:'smooth', block:'nearest' });
+
+  document.getElementById('btn-prev').style.display = idx > 0 ? '' : 'none';
+  document.getElementById('btn-next').textContent = idx === TEAMS.length - 1 ? 'FERTIG 🏆' : 'WEITER →';
+}
+
+function nextTeam() {
+  if (current < TEAMS.length - 1) { current++; showTeam(current); }
+  else showFinale();
+}
+function prevTeam() { if (current > 0) { current--; showTeam(current); } }
+function jumpTo(idx) { current = idx; showTeam(current); }
+
+function showFinale() {
+  document.getElementById('main').classList.add('hidden');
+  document.body.classList.add('scrollable');
+  const fin = document.getElementById('finale');
+  fin.classList.remove('hidden');
+  const grid = document.getElementById('finale-grid');
+  grid.innerHTML = '';
+  TEAMS.forEach(t => {
+    const tc = TYPE_COLOR[t.type];
+    const div = document.createElement('div');
+    div.className = 'finale-team';
+    div.innerHTML = `
+      <span class="finale-num">${t.num}</span>
+      <span class="finale-dot" style="background:${tc}"></span>
+      <span class="finale-names">
+        <strong>${t.p1.name}</strong> &amp; <strong>${t.p2.name}</strong><br>
+        <span style="color:var(--muted);font-size:.75rem">${t.p1.skill} &amp; ${t.p2.skill}</span>
+      </span>`;
+    grid.appendChild(div);
+  });
+  launchConfetti();
+
+  // Build copy-paste list
+  const lines = TEAMS.map(t => `${t.p1.name} & ${t.p2.name}`);
+  document.getElementById('copy-textarea').value = lines.join('\n');
+}
+
+function copyTeamList() {
+  const ta = document.getElementById('copy-textarea');
+  ta.select();
+  navigator.clipboard.writeText(ta.value).then(() => {
+    const btn = document.getElementById('btn-copy');
+    btn.textContent = 'KOPIERT ✓';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'KOPIEREN 📋'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function launchConfetti() {
+  const colors = ['#FF6D00','#00C853','#2979FF','#D500F9','#FFD600','#FF1744'];
+  for (let i = 0; i < 120; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.cssText = `left:${Math.random()*100}vw;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.5}s;transform:rotate(${Math.random()*360}deg);border-radius:${Math.random()>.5?'50%':'2px'};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }, i * 30);
+  }
+}
+
+document.addEventListener('keydown', e => {
+  const mainVisible = !document.getElementById('main').classList.contains('hidden');
+  if (mainVisible && (e.key==='ArrowRight'||e.key===' '||e.key==='Enter')) { e.preventDefault(); nextTeam(); }
+  if (mainVisible && e.key==='ArrowLeft') prevTeam();
+});
+</script>
+</body>
+</html>
